@@ -1,0 +1,14 @@
+# ── Core retrieval & MCP ─────────────────────────────
+llama-index==0.14.13
+llama-index-embeddings-huggingface
+fastmcp
+
+# ── LLM provider (Groq via OpenAI-compatible client) ─
+openai
+
+# ── Utilities ────────────────────────────────────────
+python-dotenv
+pandas
+
+# ── Optional: uncomment to enable model download ─────
+# huggingface-hub

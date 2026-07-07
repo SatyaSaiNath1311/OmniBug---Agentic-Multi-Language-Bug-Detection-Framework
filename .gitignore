@@ -1,0 +1,29 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments
+venv/
+.venv/
+env/
+.env/
+
+# Environment variables (NEVER COMMIT API KEYS)
+.env
+
+# MCP Server logs / local data
+mcp_server.log
+run_output*.log
+output/
+server/embedding_model/
+server/storage/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db

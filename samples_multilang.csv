@@ -1,0 +1,180 @@
+ID,Language,Explanation,Context,Code,Correct Code
+101,python,Off-by-one in range loop causes last element to be skipped,Python range() is exclusive of stop value,"def sum_list(items):
+    total = 0
+    for i in range(len(items) - 1):
+        total += items[i]
+    return total
+
+print(sum_list([1, 2, 3, 4, 5]))","def sum_list(items):
+    total = 0
+    for i in range(len(items)):
+        total += items[i]
+    return total
+
+print(sum_list([1, 2, 3, 4, 5]))"
+102,python,Mutable default argument causes shared state between calls,Python mutable defaults are evaluated once at definition time,"def append_item(item, lst=[]):
+    lst.append(item)
+    return lst
+
+print(append_item(1))
+print(append_item(2))","def append_item(item, lst=None):
+    if lst is None:
+        lst = []
+    lst.append(item)
+    return lst
+
+print(append_item(1))
+print(append_item(2))"
+103,python,File not closed on exception causing resource leak,Python file objects should be used with context manager,"def read_file(path):
+    f = open(path, 'r')
+    data = f.read()
+    f.close()
+    return data","def read_file(path):
+    with open(path, 'r') as f:
+        data = f.read()
+    return data"
+104,java,Comparing strings with == instead of .equals() causes logic error,Java String == compares references not content,"public class StringCheck {
+    public static boolean isHello(String s) {
+        return s == ""hello"";
+    }
+
+    public static void main(String[] args) {
+        String input = new String(""hello"");
+        System.out.println(isHello(input));
+    }
+}","public class StringCheck {
+    public static boolean isHello(String s) {
+        return ""hello"".equals(s);
+    }
+
+    public static void main(String[] args) {
+        String input = new String(""hello"");
+        System.out.println(isHello(input));
+    }
+}"
+105,java,NullPointerException risk from unguarded method call on potentially null object,Always null-check before dereferencing in Java,"public class UserService {
+    public String getUserName(User user) {
+        return user.getName().toUpperCase();
+    }
+}","public class UserService {
+    public String getUserName(User user) {
+        if (user == null || user.getName() == null) {
+            return """";
+        }
+        return user.getName().toUpperCase();
+    }
+}"
+106,java,Resource leak: InputStream not closed in finally block,Java streams must be closed to avoid file descriptor leaks,"public class FileReader {
+    public String read(String path) throws IOException {
+        InputStream is = new FileInputStream(path);
+        byte[] data = is.readAllBytes();
+        return new String(data);
+    }
+}","public class FileReader {
+    public String read(String path) throws IOException {
+        try (InputStream is = new FileInputStream(path)) {
+            byte[] data = is.readAllBytes();
+            return new String(data);
+        }
+    }
+}"
+107,javascript,Missing await on async function causes Promise to be used as object,Forgetting await returns a Promise object not its resolved value,"async function fetchUser(id) {
+    const response = fetch(`https://api.example.com/users/${id}`);
+    const data = response.json();
+    return data.name;
+}","async function fetchUser(id) {
+    const response = await fetch(`https://api.example.com/users/${id}`);
+    const data = await response.json();
+    return data.name;
+}"
+108,javascript,Using == instead of === allows type coercion leading to unexpected equality,"JavaScript == coerces types; 0 == false is true but 0 === false is false","function isZero(val) {
+    if (val == false) {
+        return true;
+    }
+    return false;
+}
+
+console.log(isZero(0));
+console.log(isZero(''));
+console.log(isZero(false));","function isZero(val) {
+    return val === 0;
+}
+
+console.log(isZero(0));
+console.log(isZero(''));
+console.log(isZero(false));"
+109,go,Ignoring error return value from file open leads to nil pointer panic,Go functions return errors as second value and they must be checked,"package main
+
+import (
+    ""fmt""
+    ""os""
+)
+
+func readFile(path string) string {
+    f, _ := os.Open(path)
+    buf := make([]byte, 100)
+    n, _ := f.Read(buf)
+    return string(buf[:n])
+}","package main
+
+import (
+    ""fmt""
+    ""os""
+)
+
+func readFile(path string) (string, error) {
+    f, err := os.Open(path)
+    if err != nil {
+        return """", fmt.Errorf(""open: %w"", err)
+    }
+    defer f.Close()
+    buf := make([]byte, 100)
+    n, err := f.Read(buf)
+    if err != nil {
+        return """", fmt.Errorf(""read: %w"", err)
+    }
+    return string(buf[:n]), nil
+}"
+110,go,Range loop variable captured by goroutine closure causes all goroutines to see final value,Go range variables are reused per iteration so goroutine closures must capture by value,"package main
+
+import (
+    ""fmt""
+    ""sync""
+)
+
+func main() {
+    var wg sync.WaitGroup
+    for i := 0; i < 5; i++ {
+        wg.Add(1)
+        go func() {
+            defer wg.Done()
+            fmt.Println(i)
+        }()
+    }
+    wg.Wait()
+}","package main
+
+import (
+    ""fmt""
+    ""sync""
+)
+
+func main() {
+    var wg sync.WaitGroup
+    for i := 0; i < 5; i++ {
+        wg.Add(1)
+        i := i
+        go func() {
+            defer wg.Done()
+            fmt.Println(i)
+        }()
+    }
+    wg.Wait()
+}"
+111,smartrdi,Wrong method name: imeas vs iMeas causes identifier error,SmartRDI is case-sensitive; iMeas is the correct method name,"RDI_BEGIN();
+rdi.dc().pin(""dig1"").vForce(1).imeas().iRange(2 mA).execute();
+rdi.dc().pin(""dig2"").iForce(1 uA).vMeas().execute();
+RDI_END();","RDI_BEGIN();
+rdi.dc().pin(""dig1"").vForce(1).iMeas().iRange(2 mA).execute();
+rdi.dc().pin(""dig2"").iForce(1 uA).vMeas().execute();
+RDI_END();"
